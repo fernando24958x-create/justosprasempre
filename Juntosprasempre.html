@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadeado do Amor</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #ffb6c1, #ff8fa3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* --- BLOCO DO CADEADO --- */
+    #cadeado {
+      background: #ff5c8d;
+      padding: 30px;
+      border-radius: 30px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 6px 25px rgba(0,0,0,0.2);
+    }
+
+    .heart {
+      position: absolute;
+      top: -90px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 150px;
+    }
+
+    .heart svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 5px 8px rgba(0,0,0,0.2));
+    }
+
+    .display {
+      display: flex;
+      justify-content: center;
+      margin-top: 80px;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .digit {
+      background: #5a3c2f;
+      color: white;
+      font-size: 2rem;
+      margin: 0 5px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.2);
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: 0.3s;
+      z-index: 3;
+      position: relative;
+    }
+
+    button:hover {
+      background: #ffe4e9;
+      transform: scale(1.05);
+    }
+
+    .status {
+      margin-top: 20px;
+      font-weight: bold;
+      color: white;
+      font-size: 1.2rem;
+      white-space: pre-line;
+      z-index: 3;
+      position: relative;
+    }
+
+    #advanceBtn {
+      display: none;
+      margin-top: 20px;
+      background: #fff;
+      border-radius: 15px;
+      padding: 10px 20px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #ff2e63;
+      cursor: pointer;
+      z-index: 3;
+      position: relative;
+    }
+
+    #advanceBtn:hover {
+      background: #ffe4e9;
+      transform: scale(1.05);
+    }
+
+    /* --- BLOCO DO ENVELOPE --- */
+    #envelopePage {
+      display: none;
+      background: linear-gradient(180deg, #ffe4ec, #ffc2d3);
+      width: 100%;
+      height: 100%;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    .scene {
+      perspective: 1000px;
+      width: 320px;
+      position: relative;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      background: #fffefc;
+      border-radius: 8px;
+      border: 2px solid rgba(0,0,0,0.1);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+      transform-style: preserve-3d;
+      overflow: visible;
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60%;
+      background: #ff4b6e;
+      clip-path: polygon(0 0, 100% 0, 50% 75%);
+      transform-origin: top center;
+      transition: transform 0.7s ease;
+      z-index: 2;
+      cursor: pointer;
+    }
+
+    .envelope-text {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: "Dancing Script", cursive;
+      font-size: 18px;
+      color: #ff4b6e;
+      font-weight: bold;
+      text-align: center;
+      z-index: 2;
+    }
+
+    .seal {
+      position: absolute;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 50px;
+      height: 50px;
+      background: #ff2e63;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      cursor: pointer;
+      z-index: 3;
+    }
+
+    .paper {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%) rotateX(-95deg) translateY(30px);
+      transform-origin: top center;
+      width: 85%;
+      height: 75%;
+      background: #fffefc;
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      padding: 20px;
+      z-index: 1;
+      transition: transform 1s ease, box-shadow 0.4s;
+    }
+
+    .letterContent {
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      font-family: "Dancing Script", cursive;
+      font-size: 18px;
+      line-height: 1.6;
+      color: #3b2b2b;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.6s ease 0.4s, transform 0.6s ease 0.4s;
+    }
+
+    .envelope.open .flap { transform: rotateX(-180deg); }
+    .envelope.open .paper {
+      transform: translateX(-50%) rotateX(0deg) translateY(-20px);
+      z-index: 4;
+      box-shadow: 0 20px 30px rgba(0,0,0,0.18);
+    }
+    .envelope.open .letterContent {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hint {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 14px;
+      color: #ff2e63;
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Página 1: Cadeado -->
+  <div id="cadeado">
+    <div class="heart" id="heart">
+      <svg viewBox="0 0 100 100"><path d="M50 82 L44 77 C20 60 8 44 8 30 C8 17 18 8 30 8 C38 8 45 12 50 20 C55 12 62 8 70 8 C82 8 92 17 92 30 C92 44 80 60 56 77 L50 82 Z" fill="#ff2e63" stroke="#fff" stroke-width="3"/></svg>
+    </div>
+
+    <div class="display">
+      <div class="digit" id="d1">0</div>
+      <div class="digit" id="d2">0</div>
+      <div class="digit" id="d3">0</div>
+      <div class="digit" id="d4">0</div>
+    </div>
+
+    <div class="buttons">
+      <button onclick="changeDigit('d1')">↑</button>
+      <button onclick="changeDigit('d2')">↑</button>
+      <button onclick="changeDigit('d3')">↑</button>
+      <button onclick="changeDigit('d4')">↑</button>
+    </div>
+
+    <div class="status" id="status">Trancado</div>
+    <button id="advanceBtn" onclick="advance()">Avançar</button>
+  </div>
+
+  <!-- Página 2: Envelope -->
+  <div id="envelopePage">
+    <div class="scene">
+      <div class="envelope" id="envelope">
+        <div class="flap" id="flap"></div>
+        <div class="seal" id="seal">❤️</div>
+        <div class="envelope-text">Para Minha Esposa</div>
+        <div class="paper" id="paper">
+          <div class="letterContent">
+            <p>Minha Princesa</p>
+            <p>Cada palavra aqui é um abraço para você, cheio de amor e carinho. Obrigado por melhoras meus dias, tenho muito orgulho de te chamar de MEU AMOR, NAMORADA, ESPOSA, E FUTURA MÃE DOS NOSSOS FILHOS. Amor, você é um exemplo de mulher, obrigado por tudo. Prometo nunca soltar sua mão, estar ao seu lado em todos os momentos, bons e principalmente nos ruins. Prometo cuidar de você, te fazer feliz e ser o motivo do seu sorriso lindo, do brilho dos seus olhos. Sei que não foi fácil esses dias, mas vão melhorar. A gente vai ser muito mais feliz do que já somos. Essa carta é simples, mas é de coração.  
+          EU TE AMO MUITO MEU AMOR ❤️  
+          SERÁ DEUS, EU, VOCÊ E NOSSOS FILHOS NO FUTURO PRA SEMPRE ❤️  
+          TENHO MUITO ORGULHO DE VOCÊ MINHA TCHUTCHUCA ❤️</p>
+            <p>Com todo meu amor,<br>SEU MACHO ALFA</p>
+          </div>
+        </div>
+      </div>
+      <div class="hint">Clique no selo para abrir</div>
+    </div>
+  </div>
+
+  <script>
+    function changeDigit(id) {
+      const digit = document.getElementById(id);
+      let num = parseInt(digit.innerText);
+      num = (num + 1) % 10;
+      digit.innerText = num;
+      checkCombination();
+    }
+
+    function checkCombination() {
+      const current = [
+        document.getElementById('d1').innerText,
+        document.getElementById('d2').innerText,
+        document.getElementById('d3').innerText,
+        document.getElementById('d4').innerText
+      ];
+      const status = document.getElementById('status');
+      const advanceBtn = document.getElementById('advanceBtn');
+
+      if (current.join('') === '0605') {
+        status.innerText = 'PARABÉNS MEU AMOR ❤️\nClick no botão abaixo';
+        status.style.color = '#ffccdd';
+        advanceBtn.style.display = 'inline-block';
+      } else {
+        status.innerText = 'Trancado';
+        status.style.color = '#fff';
+        advanceBtn.style.display = 'none';
+      }
+    }
+
+    function advance() {
+      document.getElementById("cadeado").style.display = "none";
+      document.getElementById("envelopePage").style.display = "flex";
+    }
+
+    // Envelope interação
+    const envelope = document.getElementById('envelope');
+    const seal = document.getElementById('seal');
+    seal.addEventListener('click', () => {
+      if (!envelope.classList.contains('open')) {
+        envelope.classList.add('open');
+      }
+    });
+  </script>
+</body>
+</html>
